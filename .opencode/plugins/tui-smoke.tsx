@@ -37,8 +37,8 @@ const num = (value: unknown, fallback: number) => {
 }
 
 const rec = (value: unknown) => {
-  if (!value || typeof value !== "object") return
-  return value as Record<string, unknown>
+  if (!value || typeof value !== "object" || Array.isArray(value)) return
+  return Object.fromEntries(Object.entries(value))
 }
 
 type Cfg = {
@@ -97,7 +97,7 @@ const cash = new Intl.NumberFormat("en-US", {
 const ink = (map: Record<string, unknown>, name: string, fallback: string): Color => {
   const value = map[name]
   if (typeof value === "string") return value
-  if (value && typeof value === "object") return value as RGBA
+  if (value instanceof RGBA) return value
   return fallback
 }
 
@@ -113,7 +113,7 @@ const look = (map: Record<string, unknown>) => {
 }
 
 const tone = (api: TuiApi) => {
-  return look(api.theme.current as Record<string, unknown>)
+  return look(api.theme.current)
 }
 
 type Skin = {
@@ -610,7 +610,7 @@ const Modal = (props: { api: TuiApi; input: Cfg; route: Route; keys: Keys; param
 const slot = (input: Cfg): TuiSlotPlugin => ({
   slots: {
     home_logo(ctx) {
-      const map = ctx.theme.current as Record<string, unknown>
+      const map = ctx.theme.current
       const skin = look(map)
       const art = [
         "                                  $$\\",
@@ -643,7 +643,7 @@ const slot = (input: Cfg): TuiSlotPlugin => ({
     },
     home_tips(ctx, value) {
       if (!value.show_tips) return null
-      const skin = look(ctx.theme.current as Record<string, unknown>)
+      const skin = look(ctx.theme.current)
 
       return (
         <box height={4} minHeight={0} width="100%" maxWidth={75} alignItems="center" paddingTop={3} flexShrink={1}>
@@ -654,7 +654,7 @@ const slot = (input: Cfg): TuiSlotPlugin => ({
       )
     },
     home_below_tips(ctx, value) {
-      const skin = look(ctx.theme.current as Record<string, unknown>)
+      const skin = look(ctx.theme.current)
       const text = value.first_time_user
         ? "first-time user state"
         : value.tips_hidden
@@ -681,7 +681,7 @@ const slot = (input: Cfg): TuiSlotPlugin => ({
       )
     },
     sidebar_top(ctx, value) {
-      const skin = look(ctx.theme.current as Record<string, unknown>)
+      const skin = look(ctx.theme.current)
 
       return (
         <box
@@ -704,7 +704,7 @@ const slot = (input: Cfg): TuiSlotPlugin => ({
       )
     },
     sidebar_title(ctx, value) {
-      const skin = look(ctx.theme.current as Record<string, unknown>)
+      const skin = look(ctx.theme.current)
 
       return (
         <box paddingRight={1} flexDirection="column" gap={1}>
@@ -720,7 +720,7 @@ const slot = (input: Cfg): TuiSlotPlugin => ({
       )
     },
     sidebar_context(ctx, value) {
-      const skin = look(ctx.theme.current as Record<string, unknown>)
+      const skin = look(ctx.theme.current)
       const used = value.percentage === null ? "n/a" : `${value.percentage}%`
       const bar =
         value.percentage === null ? "" : "■".repeat(Math.max(1, Math.min(10, Math.round(value.percentage / 10))))
@@ -751,7 +751,7 @@ const slot = (input: Cfg): TuiSlotPlugin => ({
     },
     sidebar_files(ctx, value) {
       if (!value.items.length) return null
-      const map = ctx.theme.current as Record<string, unknown>
+      const map = ctx.theme.current
       const skin = look(map)
       const add = ink(map, "diffAdded", "#7bd389")
       const del = ink(map, "diffRemoved", "#ff8e8e")
@@ -793,7 +793,7 @@ const slot = (input: Cfg): TuiSlotPlugin => ({
       )
     },
     sidebar_bottom(ctx, value) {
-      const skin = look(ctx.theme.current as Record<string, unknown>)
+      const skin = look(ctx.theme.current)
 
       return (
         <box
