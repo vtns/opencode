@@ -27,7 +27,7 @@ export function createPluginKeybind(
 ): PluginKeybind {
   const all = Object.freeze(
     Object.fromEntries(Object.entries(defaults).map(([name, value]) => [name, txt(overrides?.[name]) ?? value])),
-  ) as PluginKeybindMap
+  )
   const get = (name: string) => all[name] ?? name
 
   return {

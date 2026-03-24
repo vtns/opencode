@@ -349,7 +349,8 @@ export const { use: useTheme, provider: ThemeProvider } = createSimpleContext({
     setStore(
       produce((draft) => {
         draft.mode = kv.get("theme_mode", props.mode)
-        draft.active = (config.theme ?? kv.get("theme", "opencode")) as string
+        const active = config.theme ?? kv.get("theme", "opencode")
+        draft.active = typeof active === "string" ? active : "opencode"
         draft.ready = false
       }),
     )
