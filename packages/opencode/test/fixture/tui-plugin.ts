@@ -52,6 +52,20 @@ export function createTuiPluginApi(opts: Opts = {}): HostPluginApi {
       selected = name
       return true
     })
+  const renderer: CliRenderer = opts.renderer ?? {
+    ...Object.create(null),
+    once(this: CliRenderer) {
+      return this
+    },
+  }
+
+  function kvGet(name: string): unknown
+  function kvGet<Value>(name: string, fallback: Value): Value
+  function kvGet(name: string, fallback?: unknown) {
+    const value = kv[name]
+    if (value === undefined) return fallback
+    return value
+  }
 
   return {
     client:
@@ -68,14 +82,7 @@ export function createTuiPluginApi(opts: Opts = {}): HostPluginApi {
         }
       },
     },
-    renderer:
-      opts.renderer ??
-      ({
-        ...Object.create(null),
-        once(this: CliRenderer) {
-          return this
-        },
-      } satisfies CliRenderer),
+    renderer,
     command: {
       register: () => {
         if (count) count.command_add += 1
@@ -96,7 +103,7 @@ export function createTuiPluginApi(opts: Opts = {}): HostPluginApi {
       },
       navigate: () => {},
       get current() {
-        return { name: "home" as const }
+        return { name: "home" }
       },
     },
     ui: {
@@ -138,9 +145,7 @@ export function createTuiPluginApi(opts: Opts = {}): HostPluginApi {
     },
     tuiConfig: opts.tuiConfig ?? {},
     kv: {
-      get(name, fallback) {
-        return (kv[name] ?? fallback) as never
-      },
+      get: kvGet,
       set(name, value) {
         kv[name] = value
       },

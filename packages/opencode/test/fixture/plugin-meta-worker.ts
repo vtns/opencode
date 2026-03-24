@@ -7,8 +7,13 @@ type Msg = {
 const raw = process.argv[2]
 if (!raw) throw new Error("Missing worker payload")
 
-const msg = JSON.parse(raw) as Partial<Msg>
-if (!msg.file || !msg.spec || !msg.target) {
+const value = JSON.parse(raw)
+if (!value || typeof value !== "object") {
+  throw new Error("Invalid worker payload")
+}
+
+const msg = Object.fromEntries(Object.entries(value))
+if (typeof msg.file !== "string" || typeof msg.spec !== "string" || typeof msg.target !== "string") {
   throw new Error("Invalid worker payload")
 }
 
