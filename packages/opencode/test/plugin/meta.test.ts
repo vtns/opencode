@@ -5,6 +5,7 @@ import { pathToFileURL } from "url"
 
 import { tmpdir } from "../fixture/fixture"
 import { Process } from "../../src/util/process"
+import { Filesystem } from "../../src/util/filesystem"
 
 const { PluginMeta } = await import("../../src/plugin/meta")
 const root = path.join(import.meta.dir, "../..")
@@ -15,6 +16,10 @@ function run(input: { file: string; spec: string; target: string }) {
     cwd: root,
     nothrow: true,
   })
+}
+
+async function map<Value>(file: string): Promise<Record<string, Value>> {
+  return Filesystem.readJson<Record<string, Value>>(file)
 }
 
 afterEach(() => {
@@ -55,7 +60,7 @@ describe("plugin.meta", () => {
 
     const all = await PluginMeta.list()
     expect(Object.values(all).some((item) => item.spec === spec && item.source === "file")).toBe(true)
-    const saved = JSON.parse(await fs.readFile(file, "utf8")) as Record<string, { spec: string; load_count: number }>
+    const saved = await map<{ spec: string; load_count: number }>(file)
     expect(Object.values(saved).some((item) => item.spec === spec && item.load_count === 3)).toBe(true)
   })
 
@@ -88,7 +93,7 @@ describe("plugin.meta", () => {
 
     const all = await PluginMeta.list()
     expect(Object.values(all).some((item) => item.name === "acme-plugin" && item.version === "1.1.0")).toBe(true)
-    const saved = JSON.parse(await fs.readFile(file, "utf8")) as Record<string, { name: string; version?: string }>
+    const saved = await map<{ name: string; version?: string }>(file)
     expect(Object.values(saved).some((item) => item.name === "acme-plugin" && item.version === "1.1.0")).toBe(true)
   })
 
@@ -123,7 +128,7 @@ describe("plugin.meta", () => {
     const hit = Object.values(all).find((item) => item.spec === spec)
     expect(hit?.load_count).toBe(n)
 
-    const saved = JSON.parse(await fs.readFile(file, "utf8")) as Record<string, { spec: string; load_count: number }>
+    const saved = await map<{ spec: string; load_count: number }>(file)
     expect(Object.values(saved).find((item) => item.spec === spec)?.load_count).toBe(n)
   }, 20_000)
 })

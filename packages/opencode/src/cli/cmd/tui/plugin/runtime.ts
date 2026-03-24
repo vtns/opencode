@@ -1,7 +1,7 @@
 import "@opentui/solid/runtime-plugin-support"
 import {
   type TuiDispose,
-  type TuiPlugin as TuiPluginFn,
+  type TuiPlugin,
   type TuiPluginApi,
   type TuiPluginMeta,
   type TuiSlotPlugin,
@@ -24,7 +24,8 @@ import { Global } from "@/global"
 import { Filesystem } from "@/util/filesystem"
 import { Flag } from "@/flag/flag"
 import { INTERNAL_TUI_PLUGINS, type InternalTuiPlugin } from "./internal"
-import { setupSlots, Slot as View, type HostPluginApi, type HostSlotPlugin, type HostSlots } from "./slots"
+import { setupSlots, Slot as View } from "./slots"
+import type { HostPluginApi, HostSlotPlugin, HostSlots } from "./slots"
 
 type Loaded = {
   item?: Config.PluginSpec
@@ -42,7 +43,11 @@ type Api = HostPluginApi & {
   slots: HostSlots
 }
 
-type Scope = ReturnType<typeof scope>
+type Scope = {
+  lifecycle: TuiPluginApi<CliRenderer>["lifecycle"]
+  wrap: (fn: (() => void) | undefined) => () => void
+  dispose: () => Promise<void>
+}
 
 const log = Log.create({ service: "tui.plugin" })
 const DISPOSE_TIMEOUT_MS = 5000
@@ -84,7 +89,7 @@ function runCleanup(fn: () => unknown, ms: number): Promise<CleanupResult> {
   })
 }
 
-function isTuiPlugin(value: unknown): value is TuiPluginFn<CliRenderer> {
+function isTuiPlugin(value: unknown): value is TuiPlugin<CliRenderer> {
   return typeof value === "function"
 }
 
@@ -157,7 +162,7 @@ function makeInstallFn(meta: TuiConfig.PluginMeta, root: string, spec: string): 
 
     const fail = Symbol()
     const data = await Promise.resolve(text)
-      .then((x) => JSON.parse(x) as unknown)
+      .then((x) => JSON.parse(x))
       .catch((error) => {
         log.warn("failed to parse tui plugin theme", { path: spec, theme: src, error })
         return fail
@@ -228,7 +233,7 @@ async function prepPlugin(config: TuiConfig.Info, item: Config.PluginSpec, retry
 function createMeta(
   spec: string,
   target: string,
-  meta: Awaited<ReturnType<typeof PluginMeta.touch>> | undefined,
+  meta: { state: PluginMeta.State; entry: PluginMeta.Entry } | undefined,
   name?: string,
 ): TuiPluginMeta {
   if (meta) {

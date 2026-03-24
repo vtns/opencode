@@ -7,6 +7,7 @@ import { createTuiPluginApi } from "../../fixture/tui-plugin"
 import { Global } from "../../../src/global"
 import { TuiConfig } from "../../../src/config/tui"
 import { Config } from "../../../src/config/config"
+import { Filesystem } from "../../../src/util/filesystem"
 
 const { allThemes, addTheme } = await import("../../../src/cli/cmd/tui/context/theme")
 const { TuiPluginRuntime } = await import("../../../src/cli/cmd/tui/plugin/runtime")
@@ -28,7 +29,11 @@ type Data = {
   global_theme: string
 }
 
-async function load() {
+async function row(file: string): Promise<Row> {
+  return Filesystem.readJson<Row>(file)
+}
+
+async function load(): Promise<Data> {
   const stamp = Date.now()
   const globalConfigPath = path.join(Global.Path.config, "tui.json")
   const backup = await Bun.file(globalConfigPath)
@@ -360,10 +365,10 @@ export const object_plugin = {
         },
       }),
     )
-    const local = JSON.parse(await fs.readFile(tmp.extra.localMarker, "utf8")) as Row
-    const global = JSON.parse(await fs.readFile(tmp.extra.globalMarker, "utf8")) as Row
-    const invalid = JSON.parse(await fs.readFile(tmp.extra.invalidMarker, "utf8")) as Row
-    const preloaded = JSON.parse(await fs.readFile(tmp.extra.preloadedMarker, "utf8")) as Row
+    const local = await row(tmp.extra.localMarker)
+    const global = await row(tmp.extra.globalMarker)
+    const invalid = await row(tmp.extra.invalidMarker)
+    const preloaded = await row(tmp.extra.preloadedMarker)
     const fn_called = await fs
       .readFile(tmp.extra.fnMarker, "utf8")
       .then(() => true)
@@ -393,7 +398,7 @@ export const object_plugin = {
       leaked_global_to_local,
       local_theme: tmp.extra.localThemeName,
       global_theme: tmp.extra.globalThemeName,
-    } satisfies Data
+    }
   } finally {
     await TuiPluginRuntime.dispose()
     cwd.mockRestore()

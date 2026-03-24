@@ -1,8 +1,7 @@
 import { expect, test } from "bun:test"
 
-const { DEFAULT_THEMES, allThemes, addTheme, hasTheme, resolveTheme } = await import(
-  "../../../src/cli/cmd/tui/context/theme"
-)
+const { DEFAULT_THEMES, allThemes, addTheme, hasTheme, resolveTheme } =
+  await import("../../../src/cli/cmd/tui/context/theme")
 
 test("addTheme writes into module theme store", () => {
   const name = `plugin-theme-${Date.now()}`
@@ -15,8 +14,8 @@ test("addTheme keeps first theme for duplicate names", () => {
   const name = `plugin-theme-keep-${Date.now()}`
   const one = structuredClone(DEFAULT_THEMES.opencode)
   const two = structuredClone(DEFAULT_THEMES.opencode)
-  ;(one.theme as Record<string, unknown>).primary = "#101010"
-  ;(two.theme as Record<string, unknown>).primary = "#fefefe"
+  one.theme.primary = "#101010"
+  two.theme.primary = "#fefefe"
 
   expect(addTheme(name, one)).toBe(true)
   expect(addTheme(name, two)).toBe(false)
@@ -45,7 +44,7 @@ test("resolveTheme rejects circular color refs", () => {
     one: "two",
     two: "one",
   }
-  ;(item.theme as Record<string, unknown>).primary = "one"
+  item.theme.primary = "one"
 
   expect(() => resolveTheme(item, "dark")).toThrow("Circular color reference")
 })

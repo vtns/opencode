@@ -1,5 +1,4 @@
 import type { ParsedKey } from "@opentui/core"
-import type { JSX } from "@opentui/solid"
 import type { TuiApi, TuiDialogSelectOption, TuiRouteDefinition } from "@opencode-ai/plugin/tui"
 import type { useCommandDialog } from "@tui/component/dialog-command"
 import type { useKeybind } from "@tui/context/keybind"
@@ -168,7 +167,7 @@ export function createTuiApi(input: Input): TuiApi {
       Dialog(props) {
         return (
           <DialogUI size={props.size} onClose={props.onClose}>
-            {props.children as JSX.Element}
+            {props.children}
           </DialogUI>
         )
       },
@@ -179,7 +178,7 @@ export function createTuiApi(input: Input): TuiApi {
         return <DialogConfirm {...props} />
       },
       DialogPrompt(props) {
-        return <DialogPrompt {...props} description={props.description as (() => JSX.Element) | undefined} />
+        return <DialogPrompt {...props} description={props.description} />
       },
       DialogSelect(props) {
         return (

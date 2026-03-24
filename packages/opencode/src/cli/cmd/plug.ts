@@ -1,7 +1,8 @@
 import { cmd } from "./cmd"
 import type { Argv } from "yargs"
-import * as prompts from "@clack/prompts"
+import { spinner, log, intro, outro } from "@clack/prompts"
 import path from "path"
+import type { BigIntStats, Stats } from "fs"
 import { mkdir } from "fs/promises"
 import {
   type ParseError as JsoncParseError,
@@ -101,7 +102,7 @@ export type PlugDeps = {
   }
   mkdir: (dir: string, opts: { recursive: true }) => Promise<void>
   resolve: (spec: string) => Promise<string>
-  stat: (file: string) => ReturnType<typeof Filesystem.stat>
+  stat: (file: string) => Stats | BigIntStats | undefined
   readJson: <T = unknown>(file: string) => Promise<T>
   readText: (file: string) => Promise<string>
   write: (file: string, text: string) => Promise<void>
@@ -123,11 +124,11 @@ export type PlugCtx = {
 }
 
 const defaultPlugDeps: PlugDeps = {
-  spinner: () => prompts.spinner(),
+  spinner: () => spinner(),
   log: {
-    error: (msg) => prompts.log.error(msg),
-    info: (msg) => prompts.log.info(msg),
-    success: (msg) => prompts.log.success(msg),
+    error: (msg) => log.error(msg),
+    info: (msg) => log.info(msg),
+    success: (msg) => log.success(msg),
   },
   mkdir: async (dir, opts) => {
     await mkdir(dir, opts)
@@ -304,7 +305,7 @@ export const PlugCommand = cmd({
     }
 
     UI.empty()
-    prompts.intro(`Install plugin ${mod}`)
+    intro(`Install plugin ${mod}`)
 
     const run = createPlugTask({
       mod,
@@ -324,7 +325,7 @@ export const PlugCommand = cmd({
       },
     })
 
-    prompts.outro("Done")
+    outro("Done")
     if (!ok) process.exitCode = 1
   },
 })

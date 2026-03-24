@@ -4,6 +4,7 @@ import path from "path"
 import { Flock } from "../../src/util/flock"
 import { Hash } from "../../src/util/hash"
 import { Process } from "../../src/util/process"
+import { Filesystem } from "../../src/util/filesystem"
 import { tmpdir } from "../fixture/fixture"
 
 const root = path.join(import.meta.dir, "../..")
@@ -275,13 +276,12 @@ describe("util.flock", () => {
     await Flock.withLock(
       key,
       async () => {
-        const raw = await fs.readFile(file, "utf8")
-        const json = JSON.parse(raw) as {
+        const json = await Filesystem.readJson<{
           token?: unknown
           pid?: unknown
           hostname?: unknown
           createdAt?: unknown
-        }
+        }>(file)
 
         expect(typeof json.token).toBe("string")
         expect(typeof json.pid).toBe("number")
@@ -324,8 +324,7 @@ describe("util.flock", () => {
     const err = await Flock.withLock(
       key,
       async () => {
-        const raw = await fs.readFile(meta, "utf8")
-        const json = JSON.parse(raw) as { token?: string }
+        const json = await Filesystem.readJson<{ token?: string }>(meta)
         json.token = "tampered"
         await fs.writeFile(meta, JSON.stringify(json, null, 2))
       },

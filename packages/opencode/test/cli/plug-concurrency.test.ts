@@ -42,7 +42,7 @@ async function plugin(dir: string, kinds: Array<"server" | "tui">) {
 }
 
 async function read(file: string) {
-  return JSON.parse(await fs.readFile(file, "utf8")) as { plugin?: unknown[] }
+  return Filesystem.readJson<{ plugin?: unknown[] }>(file)
 }
 
 function mods(prefix: string, n: number) {

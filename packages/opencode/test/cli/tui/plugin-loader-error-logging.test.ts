@@ -7,6 +7,11 @@ import { TuiConfig } from "../../../src/config/tui"
 
 const { TuiPluginRuntime } = await import("../../../src/cli/cmd/tui/plugin/runtime")
 
+function rec(value: unknown) {
+  if (!value || typeof value !== "object") return
+  return Object.fromEntries(Object.entries(value))
+}
+
 test("logs useful details when a tui plugin import fails", async () => {
   await using tmp = await tmpdir({
     init: async (dir) => {
@@ -50,18 +55,24 @@ export default {
     if (!call) return
 
     expect(String(call[0])).toContain("failed to load tui plugin:")
-    const data = call[1] as Record<string, unknown>
+    const data = rec(call[1])
+    expect(data).toBeDefined()
+    if (!data) return
     expect(data.path).toBe(tmp.extra.spec)
     expect(data.target).toBe(tmp.extra.spec)
     expect(data.retry).toBe(false)
     expect(data.error).toBeObject()
 
-    const info = data.error as Record<string, unknown>
+    const info = rec(data.error)
+    expect(info).toBeDefined()
+    if (!info) return
     expect(typeof info.message).toBe("string")
-    expect((info.message as string).length).toBeGreaterThan(0)
+    const message = typeof info.message === "string" ? info.message : ""
+    expect(message.length).toBeGreaterThan(0)
     expect(typeof info.formatted).toBe("string")
-    expect((info.formatted as string).length).toBeGreaterThan(0)
-    expect(info.formatted).not.toBe("{}")
+    const formatted = typeof info.formatted === "string" ? info.formatted : ""
+    expect(formatted.length).toBeGreaterThan(0)
+    expect(formatted).not.toBe("{}")
   } finally {
     await TuiPluginRuntime.dispose()
     err.mockRestore()

@@ -70,9 +70,9 @@ async function plugin(dir: string, kinds?: unknown) {
 }
 
 async function read(file: string) {
-  return JSON.parse(await fs.readFile(file, "utf8")) as {
+  return Filesystem.readJson<{
     plugin?: unknown[]
-  }
+  }>(file)
 }
 
 describe("cli.plug.task", () => {

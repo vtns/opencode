@@ -51,12 +51,17 @@ export function Sidebar(props: { sessionID: string; overlay?: boolean }) {
   )
 
   const cost = createMemo(() => messages().reduce((sum, x) => sum + (x.role === "assistant" ? x.cost : 0), 0))
+  const mcpStatusColor: Record<string, typeof theme.success> = {
+    connected: theme.success,
+    failed: theme.error,
+    disabled: theme.textMuted,
+    needs_auth: theme.warning,
+    needs_client_registration: theme.error,
+  }
 
   const context = createMemo(() => {
-    const last = messages().findLast((x) => x.role === "assistant" && x.tokens.output > 0) as
-      | AssistantMessage
-      | undefined
-    if (!last) return { tokens: 0, percentage: null as number | null }
+    const last = messages().findLast((x): x is AssistantMessage => x.role === "assistant" && x.tokens.output > 0)
+    if (!last) return { tokens: 0, percentage: null }
     const tokens =
       last.tokens.input + last.tokens.output + last.tokens.reasoning + last.tokens.cache.read + last.tokens.cache.write
     const model = sync.data.provider.find((x) => x.id === last.providerID)?.models[last.modelID]
@@ -176,15 +181,7 @@ export function Sidebar(props: { sessionID: string; overlay?: boolean }) {
                           <text
                             flexShrink={0}
                             style={{
-                              fg: (
-                                {
-                                  connected: theme.success,
-                                  failed: theme.error,
-                                  disabled: theme.textMuted,
-                                  needs_auth: theme.warning,
-                                  needs_client_registration: theme.error,
-                                } as Record<string, typeof theme.success>
-                              )[item.status],
+                              fg: mcpStatusColor[item.status],
                             }}
                           >
                             •
