@@ -243,7 +243,7 @@ export function tui(input: {
 }
 
 function App() {
-  const config = useTuiConfig()
+  const tuiConfig = useTuiConfig()
   const route = useRoute()
   const dimensions = useTerminalDimensions()
   const renderer = useRenderer()
@@ -268,7 +268,7 @@ function App() {
   }
   const api = createTuiApi({
     command,
-    config,
+    tuiConfig,
     dialog,
     keybind,
     kv,

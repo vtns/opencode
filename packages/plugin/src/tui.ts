@@ -7,7 +7,7 @@ import type {
 } from "@opencode-ai/sdk/v2"
 import type { CliRenderer, ParsedKey, Plugin as CorePlugin } from "@opentui/core"
 import type { JSX } from "@opentui/solid"
-import type { Plugin as ServerPlugin, PluginOptions } from "./index.js"
+import type { Config as AppConfig, Plugin as ServerPlugin, PluginOptions } from "./index.js"
 
 export type { CliRenderer, SlotMode } from "@opentui/core"
 
@@ -157,17 +157,15 @@ export type TuiState = {
   mcp: () => ReadonlyArray<TuiSidebarMcpItem>
 }
 
-export type TuiConfig = {
-  readonly $schema?: string
-  readonly theme?: string
-  readonly keybinds?: Readonly<Record<string, string | undefined>>
-  readonly plugin?: ReadonlyArray<string | readonly [string, Readonly<PluginOptions>]>
-  readonly scroll_speed?: number
-  readonly scroll_acceleration?: {
-    readonly enabled: boolean
-  }
-  readonly diff_style?: "auto" | "stacked"
-}
+type TuiConfigView = Pick<AppConfig, "$schema" | "theme" | "keybinds" | "plugin"> & NonNullable<AppConfig["tui"]>
+
+type Frozen<Value> = Value extends (...args: never[]) => unknown
+  ? Value
+  : Value extends ReadonlyArray<infer Item>
+    ? ReadonlyArray<Frozen<Item>>
+    : Value extends object
+      ? { readonly [Key in keyof Value]: Frozen<Value[Key]> }
+      : Value
 
 export type TuiApi = {
   command: {
@@ -193,7 +191,7 @@ export type TuiApi = {
     print: (key: string) => string
     create: (defaults: TuiKeybindMap, overrides?: Record<string, unknown>) => TuiKeybindSet
   }
-  readonly config: TuiConfig
+  readonly tuiConfig: Frozen<TuiConfigView>
   kv: TuiKV
   state: TuiState
   theme: TuiTheme

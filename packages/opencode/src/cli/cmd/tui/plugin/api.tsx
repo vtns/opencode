@@ -25,7 +25,7 @@ export type RouteMap = Map<string, RouteEntry[]>
 
 type Input = {
   command: ReturnType<typeof useCommandDialog>
-  config: TuiConfig.Info
+  tuiConfig: TuiConfig.Info
   dialog: ReturnType<typeof useDialog>
   keybind: ReturnType<typeof useKeybind>
   kv: ReturnType<typeof useKV>
@@ -236,8 +236,8 @@ export function createTuiApi(input: Input): TuiApi {
         return createPluginKeybind(input.keybind, defaults, overrides)
       },
     },
-    get config() {
-      return input.config
+    get tuiConfig() {
+      return input.tuiConfig
     },
     kv: {
       get(key, fallback) {

@@ -83,11 +83,11 @@ async function load() {
 export const object_plugin = {
   tui: async (api, options) => {
     if (!options?.marker) return
-    const cfg_theme = api.config.theme
-    const cfg_diff = api.config.diff_style
-    const cfg_speed = api.config.scroll_speed
-    const cfg_accel = api.config.scroll_acceleration?.enabled
-    const cfg_submit = api.config.keybinds?.input_submit
+    const cfg_theme = api.tuiConfig.theme
+    const cfg_diff = api.tuiConfig.diff_style
+    const cfg_speed = api.tuiConfig.scroll_speed
+    const cfg_accel = api.tuiConfig.scroll_acceleration?.enabled
+    const cfg_submit = api.tuiConfig.keybinds?.input_submit
     const key = api.keybind.create(
       { modal: "ctrl+shift+m", screen: "ctrl+shift+o", close: "escape" },
       options.keybinds,
@@ -323,7 +323,7 @@ export const object_plugin = {
 
     await TuiPlugin.init(
       createTuiPluginApi({
-        config: {
+        tuiConfig: {
           theme: "smoke",
           diff_style: "stacked",
           scroll_speed: 1.5,

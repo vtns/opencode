@@ -17,7 +17,7 @@ type Opts = {
   renderer?: HostPluginApi["renderer"]
   count?: Count
   keybind?: Partial<HostPluginApi["keybind"]>
-  config?: HostPluginApi["config"]
+  tuiConfig?: HostPluginApi["tuiConfig"]
   state?: {
     session?: Partial<HostPluginApi["state"]["session"]>
     lsp?: HostPluginApi["state"]["lsp"]
@@ -136,7 +136,7 @@ export function createTuiPluginApi(opts: Opts = {}): HostPluginApi {
           return createPluginKeybind(key, defaults, over)
         }),
     },
-    config: opts.config ?? {},
+    tuiConfig: opts.tuiConfig ?? {},
     kv: {
       get(name, fallback) {
         return (kv[name] ?? fallback) as never
