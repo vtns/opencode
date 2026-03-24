@@ -7,7 +7,7 @@ import { Installation } from "@/installation"
 import { useDirectory } from "../../context/directory"
 import { useKV } from "../../context/kv"
 import { TodoItem } from "../../component/todo-item"
-import { TuiPlugin } from "../../plugin"
+import { TuiPluginRuntime } from "../../plugin"
 
 const money = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -106,8 +106,8 @@ export function Sidebar(props: { sessionID: string; overlay?: boolean }) {
           }}
         >
           <box flexShrink={0} gap={1} paddingRight={1}>
-            <TuiPlugin.Slot name="sidebar_top" session_id={props.sessionID} />
-            <TuiPlugin.Slot
+            <TuiPluginRuntime.Slot name="sidebar_top" session_id={props.sessionID} />
+            <TuiPluginRuntime.Slot
               name="sidebar_title"
               mode="replace"
               session_id={props.sessionID}
@@ -122,8 +122,8 @@ export function Sidebar(props: { sessionID: string; overlay?: boolean }) {
                   <text fg={theme.textMuted}>{session().share!.url}</text>
                 </Show>
               </box>
-            </TuiPlugin.Slot>
-            <TuiPlugin.Slot
+            </TuiPluginRuntime.Slot>
+            <TuiPluginRuntime.Slot
               name="sidebar_context"
               mode="replace"
               session_id={props.sessionID}
@@ -139,8 +139,8 @@ export function Sidebar(props: { sessionID: string; overlay?: boolean }) {
                 <text fg={theme.textMuted}>{context().percentage ?? 0}% used</text>
                 <text fg={theme.textMuted}>{money.format(cost())} spent</text>
               </box>
-            </TuiPlugin.Slot>
-            <TuiPlugin.Slot
+            </TuiPluginRuntime.Slot>
+            <TuiPluginRuntime.Slot
               name="sidebar_mcp"
               mode="replace"
               session_id={props.sessionID}
@@ -209,8 +209,8 @@ export function Sidebar(props: { sessionID: string; overlay?: boolean }) {
                   </Show>
                 </box>
               </Show>
-            </TuiPlugin.Slot>
-            <TuiPlugin.Slot
+            </TuiPluginRuntime.Slot>
+            <TuiPluginRuntime.Slot
               name="sidebar_lsp"
               mode="replace"
               session_id={props.sessionID}
@@ -260,8 +260,8 @@ export function Sidebar(props: { sessionID: string; overlay?: boolean }) {
                   </For>
                 </Show>
               </box>
-            </TuiPlugin.Slot>
-            <TuiPlugin.Slot name="sidebar_todo" mode="replace" session_id={props.sessionID} items={todo()}>
+            </TuiPluginRuntime.Slot>
+            <TuiPluginRuntime.Slot name="sidebar_todo" mode="replace" session_id={props.sessionID} items={todo()}>
               <Show when={todo().length > 0 && todo().some((item) => item.status !== "completed")}>
                 <box>
                   <box
@@ -281,8 +281,8 @@ export function Sidebar(props: { sessionID: string; overlay?: boolean }) {
                   </Show>
                 </box>
               </Show>
-            </TuiPlugin.Slot>
-            <TuiPlugin.Slot name="sidebar_files" mode="replace" session_id={props.sessionID} items={diff()}>
+            </TuiPluginRuntime.Slot>
+            <TuiPluginRuntime.Slot name="sidebar_files" mode="replace" session_id={props.sessionID} items={diff()}>
               <Show when={diff().length > 0}>
                 <box>
                   <box
@@ -318,12 +318,12 @@ export function Sidebar(props: { sessionID: string; overlay?: boolean }) {
                   </Show>
                 </box>
               </Show>
-            </TuiPlugin.Slot>
+            </TuiPluginRuntime.Slot>
           </box>
         </scrollbox>
 
         <box flexShrink={0} gap={1} paddingTop={1}>
-          <TuiPlugin.Slot
+          <TuiPluginRuntime.Slot
             name="sidebar_getting_started"
             mode="replace"
             session_id={props.sessionID}
@@ -364,8 +364,8 @@ export function Sidebar(props: { sessionID: string; overlay?: boolean }) {
                 </box>
               </box>
             </Show>
-          </TuiPlugin.Slot>
-          <TuiPlugin.Slot
+          </TuiPluginRuntime.Slot>
+          <TuiPluginRuntime.Slot
             name="sidebar_directory"
             mode="replace"
             session_id={props.sessionID}
@@ -377,8 +377,8 @@ export function Sidebar(props: { sessionID: string; overlay?: boolean }) {
               <span style={{ fg: theme.textMuted }}>{dir().parent}/</span>
               <span style={{ fg: theme.text }}>{dir().name}</span>
             </text>
-          </TuiPlugin.Slot>
-          <TuiPlugin.Slot
+          </TuiPluginRuntime.Slot>
+          <TuiPluginRuntime.Slot
             name="sidebar_version"
             mode="replace"
             session_id={props.sessionID}
@@ -391,8 +391,8 @@ export function Sidebar(props: { sessionID: string; overlay?: boolean }) {
               </span>{" "}
               <span>{Installation.VERSION}</span>
             </text>
-          </TuiPlugin.Slot>
-          <TuiPlugin.Slot
+          </TuiPluginRuntime.Slot>
+          <TuiPluginRuntime.Slot
             name="sidebar_bottom"
             session_id={props.sessionID}
             directory={dir().value}

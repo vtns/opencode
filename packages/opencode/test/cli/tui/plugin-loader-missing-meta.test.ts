@@ -6,7 +6,7 @@ import { tmpdir } from "../../fixture/fixture"
 import { createTuiPluginApi } from "../../fixture/tui-plugin"
 import { TuiConfig } from "../../../src/config/tui"
 
-const { TuiPlugin } = await import("../../../src/cli/cmd/tui/plugin/runtime")
+const { TuiPluginRuntime } = await import("../../../src/cli/cmd/tui/plugin/runtime")
 
 test("continues loading tui plugins when a plugin is missing config metadata", async () => {
   await using tmp = await tmpdir({
@@ -89,13 +89,13 @@ test("continues loading tui plugins when a plugin is missing config metadata", a
   const cwd = spyOn(process, "cwd").mockImplementation(() => tmp.path)
 
   try {
-    await TuiPlugin.init(createTuiPluginApi())
+    await TuiPluginRuntime.init(createTuiPluginApi())
 
     await expect(fs.readFile(tmp.extra.badMarker, "utf8")).rejects.toThrow()
     await expect(fs.readFile(tmp.extra.nextMarker, "utf8")).resolves.toBe("called")
     await expect(fs.readFile(tmp.extra.plainMarker, "utf8")).resolves.toBe("undefined")
   } finally {
-    await TuiPlugin.dispose()
+    await TuiPluginRuntime.dispose()
     cwd.mockRestore()
     get.mockRestore()
     wait.mockRestore()

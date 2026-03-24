@@ -5,7 +5,7 @@ import { tmpdir } from "../../fixture/fixture"
 import { createTuiPluginApi } from "../../fixture/tui-plugin"
 import { TuiConfig } from "../../../src/config/tui"
 
-const { TuiPlugin } = await import("../../../src/cli/cmd/tui/plugin/runtime")
+const { TuiPluginRuntime } = await import("../../../src/cli/cmd/tui/plugin/runtime")
 
 test("logs useful details when a tui plugin import fails", async () => {
   await using tmp = await tmpdir({
@@ -41,7 +41,7 @@ export default {
   const err = spyOn(console, "error").mockImplementation(() => {})
 
   try {
-    await TuiPlugin.init(createTuiPluginApi())
+    await TuiPluginRuntime.init(createTuiPluginApi())
 
     const call = err.mock.calls.find(
       (item) => typeof item[0] === "string" && item[0].includes("failed to load tui plugin"),
@@ -63,7 +63,7 @@ export default {
     expect((info.formatted as string).length).toBeGreaterThan(0)
     expect(info.formatted).not.toBe("{}")
   } finally {
-    await TuiPlugin.dispose()
+    await TuiPluginRuntime.dispose()
     err.mockRestore()
     cwd.mockRestore()
     get.mockRestore()

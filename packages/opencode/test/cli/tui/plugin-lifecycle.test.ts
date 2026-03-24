@@ -6,7 +6,7 @@ import { tmpdir } from "../../fixture/fixture"
 import { createTuiPluginApi } from "../../fixture/tui-plugin"
 import { TuiConfig } from "../../../src/config/tui"
 
-const { TuiPlugin } = await import("../../../src/cli/cmd/tui/plugin/runtime")
+const { TuiPluginRuntime } = await import("../../../src/cli/cmd/tui/plugin/runtime")
 
 type Count = {
   event_add: number
@@ -75,7 +75,7 @@ test("disposes tracked event, route, and command hooks", async () => {
   const cwd = spyOn(process, "cwd").mockImplementation(() => tmp.path)
 
   try {
-    await TuiPlugin.init(createTuiPluginApi({ count }))
+    await TuiPluginRuntime.init(createTuiPluginApi({ count }))
 
     expect(count.event_add).toBe(1)
     expect(count.event_drop).toBe(0)
@@ -84,13 +84,13 @@ test("disposes tracked event, route, and command hooks", async () => {
     expect(count.command_add).toBe(1)
     expect(count.command_drop).toBe(1)
 
-    await TuiPlugin.dispose()
+    await TuiPluginRuntime.dispose()
 
     expect(count.event_drop).toBe(1)
     expect(count.route_drop).toBe(1)
     expect(count.command_drop).toBe(1)
 
-    await TuiPlugin.dispose()
+    await TuiPluginRuntime.dispose()
 
     expect(count.event_drop).toBe(1)
     expect(count.route_drop).toBe(1)
@@ -100,7 +100,7 @@ test("disposes tracked event, route, and command hooks", async () => {
     expect(marker).toContain("custom")
     expect(marker).toContain("aborted:true")
   } finally {
-    await TuiPlugin.dispose()
+    await TuiPluginRuntime.dispose()
     cwd.mockRestore()
     get.mockRestore()
     wait.mockRestore()
@@ -182,14 +182,14 @@ test("rolls back failed plugin exports and continues loading", async () => {
   const cwd = spyOn(process, "cwd").mockImplementation(() => tmp.path)
 
   try {
-    await TuiPlugin.init(createTuiPluginApi({ count }))
+    await TuiPluginRuntime.init(createTuiPluginApi({ count }))
 
     await expect(fs.readFile(tmp.extra.badMarker, "utf8")).resolves.toBe("cleaned")
     await expect(fs.readFile(tmp.extra.goodMarker, "utf8")).resolves.toBe("called")
     expect(count.route_add).toBe(1)
     expect(count.route_drop).toBe(1)
   } finally {
-    await TuiPlugin.dispose()
+    await TuiPluginRuntime.dispose()
     cwd.mockRestore()
     get.mockRestore()
     wait.mockRestore()
@@ -266,7 +266,7 @@ export default {
   const err = spyOn(console, "error").mockImplementation(() => {})
 
   try {
-    await TuiPlugin.init(createTuiPluginApi())
+    await TuiPluginRuntime.init(createTuiPluginApi())
 
     const marker = await fs.readFile(tmp.extra.marker, "utf8")
     expect(marker).toContain("one")
@@ -279,7 +279,7 @@ export default {
     )
     expect(hit).toBeUndefined()
   } finally {
-    await TuiPlugin.dispose()
+    await TuiPluginRuntime.dispose()
     err.mockRestore()
     cwd.mockRestore()
     get.mockRestore()
@@ -335,20 +335,20 @@ test(
     const cwd = spyOn(process, "cwd").mockImplementation(() => tmp.path)
 
     try {
-      await TuiPlugin.init(createTuiPluginApi({ count }))
+      await TuiPluginRuntime.init(createTuiPluginApi({ count }))
 
       const done = await new Promise<string>((resolve) => {
         const timer = setTimeout(() => {
           resolve("timeout")
         }, 7000)
-        TuiPlugin.dispose().then(() => {
+        TuiPluginRuntime.dispose().then(() => {
           clearTimeout(timer)
           resolve("done")
         })
       })
       expect(done).toBe("done")
     } finally {
-      await TuiPlugin.dispose()
+      await TuiPluginRuntime.dispose()
       cwd.mockRestore()
       get.mockRestore()
       wait.mockRestore()

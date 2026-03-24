@@ -15,7 +15,7 @@ import { Installation } from "@/installation"
 import { useKV } from "../context/kv"
 import { useCommandDialog } from "../component/dialog-command"
 import { useLocal } from "../context/local"
-import { TuiPlugin } from "../plugin"
+import { TuiPluginRuntime } from "../plugin"
 
 // TODO: what is the best way to do this?
 let once = false
@@ -112,9 +112,9 @@ export function Home() {
         <box flexGrow={1} minHeight={0} />
         <box height={4} minHeight={0} flexShrink={1} />
         <box flexShrink={0}>
-          <TuiPlugin.Slot name="home_logo" mode="replace">
+          <TuiPluginRuntime.Slot name="home_logo" mode="replace">
             <Logo />
-          </TuiPlugin.Slot>
+          </TuiPluginRuntime.Slot>
         </box>
         <box height={1} minHeight={0} flexShrink={1} />
         <box width="100%" maxWidth={75} zIndex={1000} paddingTop={1} flexShrink={0}>
@@ -127,7 +127,7 @@ export function Home() {
             workspaceID={route.workspaceID}
           />
         </box>
-        <TuiPlugin.Slot
+        <TuiPluginRuntime.Slot
           name="home_tips"
           mode="replace"
           show_tips={showTips()}
@@ -139,8 +139,8 @@ export function Home() {
               <Tips />
             </Show>
           </box>
-        </TuiPlugin.Slot>
-        <TuiPlugin.Slot
+        </TuiPluginRuntime.Slot>
+        <TuiPluginRuntime.Slot
           name="home_below_tips"
           show_tips={showTips()}
           tips_hidden={tipsHidden()}

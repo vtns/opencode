@@ -466,7 +466,7 @@ async function applyPlugin(api: Api, load: Loaded, meta: TuiPluginMeta, all: Sco
   }
 }
 
-export namespace TuiPlugin {
+export namespace TuiPluginRuntime {
   let dir = ""
   let loaded: Promise<void> | undefined
   let list: Scope[] = []
@@ -476,7 +476,7 @@ export namespace TuiPlugin {
     const cwd = process.cwd()
     if (loaded) {
       if (dir !== cwd) {
-        throw new Error(`TuiPlugin.init() called with a different working directory. expected=${dir} got=${cwd}`)
+        throw new Error(`TuiPluginRuntime.init() called with a different working directory. expected=${dir} got=${cwd}`)
       }
       return loaded
     }

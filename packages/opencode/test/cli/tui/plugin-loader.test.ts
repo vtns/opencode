@@ -9,7 +9,7 @@ import { TuiConfig } from "../../../src/config/tui"
 import { Config } from "../../../src/config/config"
 
 const { allThemes, addTheme } = await import("../../../src/cli/cmd/tui/context/theme")
-const { TuiPlugin } = await import("../../../src/cli/cmd/tui/plugin/runtime")
+const { TuiPluginRuntime } = await import("../../../src/cli/cmd/tui/plugin/runtime")
 
 type Row = Record<string, unknown>
 
@@ -321,7 +321,7 @@ export const object_plugin = {
   try {
     expect(addTheme(tmp.extra.preloadedThemeName, { theme: { primary: "#303030" } })).toBe(true)
 
-    await TuiPlugin.init(
+    await TuiPluginRuntime.init(
       createTuiPluginApi({
         tuiConfig: {
           theme: "smoke",
@@ -395,7 +395,7 @@ export const object_plugin = {
       global_theme: tmp.extra.globalThemeName,
     } satisfies Data
   } finally {
-    await TuiPlugin.dispose()
+    await TuiPluginRuntime.dispose()
     cwd.mockRestore()
     wait.mockRestore()
     install.mockRestore()

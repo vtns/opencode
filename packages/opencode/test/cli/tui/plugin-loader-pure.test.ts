@@ -6,7 +6,7 @@ import { tmpdir } from "../../fixture/fixture"
 import { createTuiPluginApi } from "../../fixture/tui-plugin"
 import { TuiConfig } from "../../../src/config/tui"
 
-const { TuiPlugin } = await import("../../../src/cli/cmd/tui/plugin/runtime")
+const { TuiPluginRuntime } = await import("../../../src/cli/cmd/tui/plugin/runtime")
 
 test("skips external tui plugins in pure mode", async () => {
   await using tmp = await tmpdir({
@@ -50,10 +50,10 @@ test("skips external tui plugins in pure mode", async () => {
   const cwd = spyOn(process, "cwd").mockImplementation(() => tmp.path)
 
   try {
-    await TuiPlugin.init(createTuiPluginApi())
+    await TuiPluginRuntime.init(createTuiPluginApi())
     await expect(fs.readFile(tmp.extra.marker, "utf8")).rejects.toThrow()
   } finally {
-    await TuiPlugin.dispose()
+    await TuiPluginRuntime.dispose()
     cwd.mockRestore()
     get.mockRestore()
     wait.mockRestore()

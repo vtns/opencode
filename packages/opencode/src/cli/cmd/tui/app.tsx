@@ -56,7 +56,7 @@ import { writeHeapSnapshot } from "v8"
 import { PromptRefProvider, usePromptRef } from "./context/prompt"
 import { TuiConfigProvider, useTuiConfig } from "./context/tui-config"
 import { TuiConfig } from "@/config/tui"
-import { createTuiApi, TuiPlugin, type RouteMap } from "./plugin"
+import { createTuiApi, TuiPluginRuntime, type RouteMap } from "./plugin"
 import { FormatError, FormatUnknownError } from "@/cli/error"
 
 async function getTerminalBackgroundColor(): Promise<"dark" | "light"> {
@@ -183,7 +183,7 @@ export function tui(input: {
     }
 
     const onBeforeExit = async () => {
-      await TuiPlugin.dispose()
+      await TuiPluginRuntime.dispose()
     }
 
     const renderer = await createCliRenderer(rendererConfig(input.config))
@@ -280,7 +280,7 @@ function App() {
     toast,
   })
   const [ready, setReady] = createSignal(false)
-  TuiPlugin.init({
+  TuiPluginRuntime.init({
     client: sdk.client,
     event: sdk.event,
     renderer,
@@ -881,7 +881,7 @@ function App() {
         </Switch>
       </Show>
       {plugin()}
-      <TuiPlugin.Slot name="app" />
+      <TuiPluginRuntime.Slot name="app" />
       <StartupLoading ready={ready} />
     </box>
   )
