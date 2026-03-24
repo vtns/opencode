@@ -53,11 +53,10 @@ export namespace Flock {
   }
 
   function code(err: unknown) {
-    if (typeof err !== "object" || err === null) return
-    if (!("code" in err)) return
-    const code = (err as { code?: unknown }).code
-    if (typeof code !== "string") return
-    return code
+    if (typeof err !== "object" || err === null || !("code" in err)) return
+    const value = err.code
+    if (typeof value !== "string") return
+    return value
   }
 
   function sleep(ms: number, signal?: AbortSignal) {
@@ -67,7 +66,7 @@ export namespace Flock {
         return
       }
 
-      let timer: ReturnType<typeof setTimeout> | undefined
+      let timer: NodeJS.Timeout | undefined
 
       const done = () => {
         signal?.removeEventListener("abort", abort)
@@ -207,7 +206,7 @@ export namespace Flock {
       throw new Error("Lock acquired but meta.json already existed (possible compromise).")
     })
 
-    let timer: ReturnType<typeof setInterval> | undefined
+    let timer: NodeJS.Timeout | undefined
 
     const startHeartbeat = (intervalMs = Math.max(100, Math.floor(opts.staleMs / 3))) => {
       if (timer) return
@@ -226,7 +225,13 @@ export namespace Flock {
       }
 
       const current = await readFile(metaPath, "utf8")
-        .then((raw) => JSON.parse(raw) as { token?: string })
+        .then((raw) => {
+          const parsed = JSON.parse(raw)
+          if (!parsed || typeof parsed !== "object") return {}
+          return {
+            token: "token" in parsed && typeof parsed.token === "string" ? parsed.token : undefined,
+          }
+        })
         .catch((err) => {
           const errCode = code(err)
           if (errCode === "ENOENT" || errCode === "ENOTDIR") {
