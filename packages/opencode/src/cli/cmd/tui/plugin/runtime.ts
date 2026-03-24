@@ -24,13 +24,7 @@ import { Global } from "@/global"
 import { Filesystem } from "@/util/filesystem"
 import { Flag } from "@/flag/flag"
 import { INTERNAL_TUI_PLUGINS, type InternalTuiPlugin } from "./internal"
-import {
-  setupSlots,
-  Slot as View,
-  type HostPluginApi as HostApiBase,
-  type HostSlotPlugin,
-  type HostSlots,
-} from "./slots"
+import { setupSlots, Slot as View, type HostPluginApi, type HostSlotPlugin, type HostSlots } from "./slots"
 
 type Loaded = {
   item?: Config.PluginSpec
@@ -44,7 +38,7 @@ type Deps = {
   wait?: Promise<void>
 }
 
-type HostPluginApi = HostApiBase & {
+type Api = HostPluginApi & {
   slots: HostSlots
 }
 
@@ -366,14 +360,14 @@ function sid(meta: TuiPluginMeta, name: string) {
   return `${meta.name}:${name}`
 }
 
-function slot(plugin: TuiSlotPlugin, id: string): HostSlotPlugin {
+function plug(plugin: TuiSlotPlugin, id: string): HostSlotPlugin {
   return {
     ...plugin,
     id,
   }
 }
 
-function pluginApi(api: HostPluginApi, load: Loaded, state: Scope, base: string): TuiPluginApi<CliRenderer> {
+function pluginApi(api: Api, load: Loaded, state: Scope, base: string): TuiPluginApi<CliRenderer> {
   const command: TuiPluginApi<CliRenderer>["command"] = {
     register(cb) {
       return state.wrap(api.command.register(cb))
@@ -415,7 +409,7 @@ function pluginApi(api: HostPluginApi, load: Loaded, state: Scope, base: string)
     register(plugin) {
       const id = count ? `${base}:${count}` : base
       count += 1
-      state.wrap(api.slots.register(slot(plugin, id)))
+      state.wrap(api.slots.register(plug(plugin, id)))
       return id
     },
   }
@@ -431,7 +425,7 @@ function pluginApi(api: HostPluginApi, load: Loaded, state: Scope, base: string)
   }
 }
 
-async function applyPlugin(api: HostPluginApi, load: Loaded, meta: TuiPluginMeta, all: Scope[]) {
+async function applyPlugin(api: Api, load: Loaded, meta: TuiPluginMeta, all: Scope[]) {
   const opts = load.item ? Config.pluginOptions(load.item) : undefined
 
   for (const [name, value] of uniqueModuleEntries(load.mod)) {
@@ -478,7 +472,7 @@ export namespace TuiPlugin {
   let list: Scope[] = []
   export const Slot = View
 
-  export async function init(api: HostApiBase) {
+  export async function init(api: HostPluginApi) {
     const cwd = process.cwd()
     if (loaded) {
       if (dir !== cwd) {
@@ -507,7 +501,7 @@ export namespace TuiPlugin {
     }
   }
 
-  async function load(api: HostPluginApi) {
+  async function load(api: Api) {
     const cwd = process.cwd()
     const next: Scope[] = []
 
