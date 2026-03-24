@@ -157,6 +157,18 @@ export type TuiState = {
   mcp: () => ReadonlyArray<TuiSidebarMcpItem>
 }
 
+export type TuiConfig = {
+  readonly $schema?: string
+  readonly theme?: string
+  readonly keybinds?: Readonly<Record<string, string | undefined>>
+  readonly plugin?: ReadonlyArray<string | readonly [string, Readonly<PluginOptions>]>
+  readonly scroll_speed?: number
+  readonly scroll_acceleration?: {
+    readonly enabled: boolean
+  }
+  readonly diff_style?: "auto" | "stacked"
+}
+
 export type TuiApi = {
   command: {
     register: (cb: () => TuiCommand[]) => () => void
@@ -181,6 +193,7 @@ export type TuiApi = {
     print: (key: string) => string
     create: (defaults: TuiKeybindMap, overrides?: Record<string, unknown>) => TuiKeybindSet
   }
+  readonly config: TuiConfig
   kv: TuiKV
   state: TuiState
   theme: TuiTheme

@@ -83,6 +83,11 @@ async function load() {
 export const object_plugin = {
   tui: async (api, options) => {
     if (!options?.marker) return
+    const cfg_theme = api.config.theme
+    const cfg_diff = api.config.diff_style
+    const cfg_speed = api.config.scroll_speed
+    const cfg_accel = api.config.scroll_acceleration?.enabled
+    const cfg_submit = api.config.keybinds?.input_submit
     const key = api.keybind.create(
       { modal: "ctrl+shift+m", screen: "ctrl+shift+o", close: "escape" },
       options.keybinds,
@@ -143,6 +148,11 @@ export const object_plugin = {
         depth_after,
         open_after,
         open_clear,
+        cfg_theme,
+        cfg_diff,
+        cfg_speed,
+        cfg_accel,
+        cfg_submit,
       }),
     )
   },
@@ -313,6 +323,15 @@ export const object_plugin = {
 
     await TuiPlugin.init(
       createTuiPluginApi({
+        config: {
+          theme: "smoke",
+          diff_style: "stacked",
+          scroll_speed: 1.5,
+          scroll_acceleration: { enabled: true },
+          keybinds: {
+            input_submit: "ctrl+enter",
+          },
+        },
         keybind: {
           print: (key) => `print:${key}`,
         },
@@ -418,6 +437,11 @@ describe("tui.plugin.loader", () => {
     expect(data.local.depth_after).toBe(1)
     expect(data.local.open_after).toBe(true)
     expect(data.local.open_clear).toBe(false)
+    expect(data.local.cfg_theme).toBe("smoke")
+    expect(data.local.cfg_diff).toBe("stacked")
+    expect(data.local.cfg_speed).toBe(1.5)
+    expect(data.local.cfg_accel).toBe(true)
+    expect(data.local.cfg_submit).toBe("ctrl+enter")
   })
 
   test("installs themes in the correct scope and remains resilient", () => {

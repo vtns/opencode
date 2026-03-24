@@ -7,6 +7,7 @@ import type { useRoute } from "@tui/context/route"
 import type { useSync } from "@tui/context/sync"
 import type { useTheme } from "@tui/context/theme"
 import { Dialog as DialogUI, type useDialog } from "@tui/ui/dialog"
+import type { TuiConfig } from "@/config/tui"
 import { createPluginKeybind } from "../context/plugin-keybinds"
 import type { useKV } from "../context/kv"
 import { DialogAlert } from "../ui/dialog-alert"
@@ -24,6 +25,7 @@ export type RouteMap = Map<string, RouteEntry[]>
 
 type Input = {
   command: ReturnType<typeof useCommandDialog>
+  config: TuiConfig.Info
   dialog: ReturnType<typeof useDialog>
   keybind: ReturnType<typeof useKeybind>
   kv: ReturnType<typeof useKV>
@@ -233,6 +235,9 @@ export function createTuiApi(input: Input): TuiApi {
       create(defaults, overrides) {
         return createPluginKeybind(input.keybind, defaults, overrides)
       },
+    },
+    get config() {
+      return input.config
     },
     kv: {
       get(key, fallback) {

@@ -54,7 +54,7 @@ import { ArgsProvider, useArgs, type Args } from "./context/args"
 import open from "open"
 import { writeHeapSnapshot } from "v8"
 import { PromptRefProvider, usePromptRef } from "./context/prompt"
-import { TuiConfigProvider } from "./context/tui-config"
+import { TuiConfigProvider, useTuiConfig } from "./context/tui-config"
 import { TuiConfig } from "@/config/tui"
 import { createTuiApi, TuiPlugin, type RouteMap } from "./plugin"
 import { FormatError, FormatUnknownError } from "@/cli/error"
@@ -243,6 +243,7 @@ export function tui(input: {
 }
 
 function App() {
+  const config = useTuiConfig()
   const route = useRoute()
   const dimensions = useTerminalDimensions()
   const renderer = useRenderer()
@@ -267,6 +268,7 @@ function App() {
   }
   const api = createTuiApi({
     command,
+    config,
     dialog,
     keybind,
     kv,
