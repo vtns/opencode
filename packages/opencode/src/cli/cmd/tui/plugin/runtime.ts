@@ -4,6 +4,7 @@ import {
   type TuiPlugin as TuiPluginFn,
   type TuiPluginApi,
   type TuiPluginMeta,
+  type TuiSlotPlugin,
   type TuiTheme,
 } from "@opencode-ai/plugin/tui"
 import type { CliRenderer } from "@opentui/core"
@@ -23,7 +24,13 @@ import { Global } from "@/global"
 import { Filesystem } from "@/util/filesystem"
 import { Flag } from "@/flag/flag"
 import { INTERNAL_TUI_PLUGINS, type InternalTuiPlugin } from "./internal"
-import { getTuiSlotPlugin, setupSlots, Slot as View, type HostPluginApi as HostApiBase } from "./slots"
+import {
+  setupSlots,
+  Slot as View,
+  type HostPluginApi as HostApiBase,
+  type HostSlotPlugin,
+  type HostSlots,
+} from "./slots"
 
 type Loaded = {
   item?: Config.PluginSpec
@@ -38,7 +45,7 @@ type Deps = {
 }
 
 type HostPluginApi = HostApiBase & {
-  slots: TuiPluginApi<CliRenderer>["slots"]
+  slots: HostSlots
 }
 
 type Scope = ReturnType<typeof scope>
@@ -303,10 +310,10 @@ function scope(load: Loaded, name: string) {
     }
   }
 
-  const lifecycle = {
+  const lifecycle: TuiPluginApi<CliRenderer>["lifecycle"] = {
     signal: ctrl.signal,
     onDispose,
-  } satisfies TuiPluginApi<CliRenderer>["lifecycle"]
+  }
 
   const dispose = async () => {
     if (done) return
@@ -354,17 +361,29 @@ function scope(load: Loaded, name: string) {
   }
 }
 
-function pluginApi(api: HostPluginApi, load: Loaded, state: Scope) {
-  const command = {
+function sid(meta: TuiPluginMeta, name: string) {
+  if (name === "default") return meta.name
+  return `${meta.name}:${name}`
+}
+
+function slot(plugin: TuiSlotPlugin, id: string): HostSlotPlugin {
+  return {
+    ...plugin,
+    id,
+  }
+}
+
+function pluginApi(api: HostPluginApi, load: Loaded, state: Scope, base: string): TuiPluginApi<CliRenderer> {
+  const command: TuiPluginApi<CliRenderer>["command"] = {
     register(cb) {
       return state.wrap(api.command.register(cb))
     },
     trigger(value) {
       api.command.trigger(value)
     },
-  } satisfies TuiPluginApi<CliRenderer>["command"]
+  }
 
-  const route = {
+  const route: TuiPluginApi<CliRenderer>["route"] = {
     register(list) {
       return state.wrap(api.route.register(list))
     },
@@ -374,27 +393,32 @@ function pluginApi(api: HostPluginApi, load: Loaded, state: Scope) {
     get current() {
       return api.route.current
     },
-  } satisfies TuiPluginApi<CliRenderer>["route"]
+  }
 
-  const theme = Object.create(api.theme, {
+  const theme: TuiPluginApi<CliRenderer>["theme"] = Object.create(api.theme, {
     install: {
       value: load.install,
       configurable: true,
       enumerable: true,
     },
-  }) satisfies TuiPluginApi<CliRenderer>["theme"]
+  })
 
-  const event = {
+  const event: TuiPluginApi<CliRenderer>["event"] = {
     on(type, handler) {
       return state.wrap(api.event.on(type, handler))
     },
-  } satisfies TuiPluginApi<CliRenderer>["event"]
+  }
 
-  const slots = {
+  let count = 0
+
+  const slots: TuiPluginApi<CliRenderer>["slots"] = {
     register(plugin) {
-      return state.wrap(api.slots.register(plugin))
+      const id = count ? `${base}:${count}` : base
+      count += 1
+      state.wrap(api.slots.register(slot(plugin, id)))
+      return id
     },
-  } satisfies TuiPluginApi<CliRenderer>["slots"]
+  }
 
   return {
     ...api,
@@ -404,7 +428,7 @@ function pluginApi(api: HostPluginApi, load: Loaded, state: Scope) {
     event,
     slots,
     lifecycle: state.lifecycle,
-  } satisfies TuiPluginApi<CliRenderer>
+  }
 }
 
 async function applyPlugin(api: HostPluginApi, load: Loaded, meta: TuiPluginMeta, all: Scope[]) {
@@ -420,16 +444,14 @@ async function applyPlugin(api: HostPluginApi, load: Loaded, meta: TuiPluginMeta
       continue
     }
 
-    const slotPlugin = getTuiSlotPlugin(value)
     const tuiPlugin = getTuiPlugin(value)
-    if (!slotPlugin && !tuiPlugin) continue
+    if (!tuiPlugin) continue
 
     const state = scope(load, name)
+    const plugin = pluginApi(api, load, state, sid(meta, name))
     const ready = await Promise.resolve()
       .then(async () => {
-        if (slotPlugin) state.wrap(api.slots.register(slotPlugin))
-        if (!tuiPlugin) return true
-        await tuiPlugin(pluginApi(api, load, state), opts, meta)
+        await tuiPlugin(plugin, opts, meta)
         return true
       })
       .catch((error) => {

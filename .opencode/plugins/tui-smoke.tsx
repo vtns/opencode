@@ -608,7 +608,6 @@ const Modal = (props: { api: TuiApi; input: Cfg; route: Route; keys: Keys; param
 }
 
 const slot = (input: Cfg): TuiSlotPlugin => ({
-  id: "workspace-smoke",
   slots: {
     home_logo(ctx) {
       const map = ctx.theme.current as Record<string, unknown>

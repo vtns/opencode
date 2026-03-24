@@ -5,8 +5,8 @@ import type {
   McpStatus,
   Todo,
 } from "@opencode-ai/sdk/v2"
-import type { CliRenderer, ParsedKey, Plugin as CorePlugin } from "@opentui/core"
-import type { JSX } from "@opentui/solid"
+import type { CliRenderer, ParsedKey } from "@opentui/core"
+import type { JSX, SolidPlugin } from "@opentui/solid"
 import type { Config as AppConfig, Plugin as ServerPlugin, PluginOptions } from "./index.js"
 
 export type { CliRenderer, SlotMode } from "@opentui/core"
@@ -291,10 +291,14 @@ export type TuiSlotContext = {
   theme: TuiTheme
 }
 
-export type TuiSlotPlugin = CorePlugin<JSX.Element, TuiSlotMap, TuiSlotContext>
+type SlotCore = SolidPlugin<TuiSlotMap, TuiSlotContext>
+
+export type TuiSlotPlugin = Omit<SlotCore, "id"> & {
+  id?: never
+}
 
 export type TuiSlots = {
-  register: (plugin: TuiSlotPlugin) => () => void
+  register: (plugin: TuiSlotPlugin) => string
 }
 
 export type TuiEventBus = {
@@ -352,5 +356,4 @@ export type TuiPlugin<Renderer = CliRenderer> = (
 export type TuiPluginModule<Renderer = CliRenderer> = {
   server?: ServerPlugin
   tui?: TuiPlugin<Renderer>
-  slots?: TuiSlotPlugin
 }

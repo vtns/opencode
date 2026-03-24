@@ -197,6 +197,97 @@ test("rolls back failed plugin exports and continues loading", async () => {
   }
 })
 
+test("registers slots via api and ignores manual slot plugin id", async () => {
+  await using tmp = await tmpdir({
+    init: async (dir) => {
+      const pluginPath = path.join(dir, "slot-plugin.ts")
+      const pluginSpec = pathToFileURL(pluginPath).href
+      const marker = path.join(dir, "slot-setup.txt")
+
+      await Bun.write(
+        pluginPath,
+        `import fs from "fs"
+
+const mark = (label) => {
+  fs.appendFileSync(${JSON.stringify(marker)}, label + "\\n")
+}
+
+export default {
+  tui: async (api) => {
+    const one = api.slots.register({
+      id: 1,
+      setup: () => {
+        mark("one")
+      },
+      slots: {
+        home_logo() {
+          return null
+        },
+      },
+    })
+    const two = api.slots.register({
+      id: 2,
+      setup: () => {
+        mark("two")
+      },
+      slots: {
+        home_tips() {
+          return null
+        },
+      },
+    })
+    mark("id:" + one)
+    mark("id:" + two)
+  },
+}
+`,
+      )
+
+      return {
+        pluginSpec,
+        marker,
+      }
+    },
+  })
+
+  process.env.OPENCODE_PLUGIN_META_FILE = path.join(tmp.path, "plugin-meta.json")
+  const name = path.parse(new URL(tmp.extra.pluginSpec).pathname).name
+  const get = spyOn(TuiConfig, "get").mockResolvedValue({
+    plugin: [tmp.extra.pluginSpec],
+    plugin_meta: {
+      [name]: {
+        scope: "local",
+        source: path.join(tmp.path, "tui.json"),
+      },
+    },
+  })
+  const wait = spyOn(TuiConfig, "waitForDependencies").mockResolvedValue()
+  const cwd = spyOn(process, "cwd").mockImplementation(() => tmp.path)
+  const err = spyOn(console, "error").mockImplementation(() => {})
+
+  try {
+    await TuiPlugin.init(createTuiPluginApi())
+
+    const marker = await fs.readFile(tmp.extra.marker, "utf8")
+    expect(marker).toContain("one")
+    expect(marker).toContain("two")
+    expect(marker).toContain(`id:${name}`)
+    expect(marker).toContain(`id:${name}:1`)
+
+    const hit = err.mock.calls.find(
+      (item) => typeof item[0] === "string" && item[0].includes("failed to initialize tui plugin export"),
+    )
+    expect(hit).toBeUndefined()
+  } finally {
+    await TuiPlugin.dispose()
+    err.mockRestore()
+    cwd.mockRestore()
+    get.mockRestore()
+    wait.mockRestore()
+    delete process.env.OPENCODE_PLUGIN_META_FILE
+  }
+})
+
 test(
   "times out hanging plugin cleanup on dispose",
   async () => {
