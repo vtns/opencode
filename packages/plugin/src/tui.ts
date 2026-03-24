@@ -1,13 +1,7 @@
-import type {
-  createOpencodeClient as createOpencodeClientV2,
-  Event as TuiEvent,
-  LspStatus,
-  McpStatus,
-  Todo,
-} from "@opencode-ai/sdk/v2"
+import type { OpencodeClient, Event, LspStatus, McpStatus, Todo } from "@opencode-ai/sdk/v2"
 import type { CliRenderer, ParsedKey } from "@opentui/core"
 import type { JSX, SolidPlugin } from "@opentui/solid"
-import type { Config as AppConfig, Plugin as ServerPlugin, PluginOptions } from "./index.js"
+import type { Config, Plugin, PluginOptions } from "./index.js"
 
 export type { CliRenderer, SlotMode } from "@opentui/core"
 
@@ -157,7 +151,7 @@ export type TuiState = {
   mcp: () => ReadonlyArray<TuiSidebarMcpItem>
 }
 
-type TuiConfigView = Pick<AppConfig, "$schema" | "theme" | "keybinds" | "plugin"> & NonNullable<AppConfig["tui"]>
+type TuiConfigView = Pick<Config, "$schema" | "theme" | "keybinds" | "plugin"> & NonNullable<Config["tui"]>
 
 type Frozen<Value> = Value extends (...args: never[]) => unknown
   ? Value
@@ -302,10 +296,7 @@ export type TuiSlots = {
 }
 
 export type TuiEventBus = {
-  on: <Type extends TuiEvent["type"]>(
-    type: Type,
-    handler: (event: Extract<TuiEvent, { type: Type }>) => void,
-  ) => () => void
+  on: <Type extends Event["type"]>(type: Type, handler: (event: Extract<Event, { type: Type }>) => void) => () => void
 }
 
 export type TuiDispose = () => void | Promise<void>
@@ -337,7 +328,7 @@ export type TuiPluginMeta = TuiPluginEntry & {
 }
 
 export type TuiHostPluginApi<Renderer = CliRenderer> = TuiApi & {
-  client: ReturnType<typeof createOpencodeClientV2>
+  client: OpencodeClient
   event: TuiEventBus
   renderer: Renderer
 }
@@ -354,6 +345,6 @@ export type TuiPlugin<Renderer = CliRenderer> = (
 ) => Promise<void>
 
 export type TuiPluginModule<Renderer = CliRenderer> = {
-  server?: ServerPlugin
+  server?: Plugin
   tui?: TuiPlugin<Renderer>
 }
