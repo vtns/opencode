@@ -634,10 +634,21 @@ export namespace SessionPrompt {
         messages: msgs,
       })
 
+      // Extract user text for schema description injection (response-model injection technique).
+      // Hoisted here so it's available for both the StructuredOutput tool and the fake-history
+      // transformation below.
+      const userContext =
+        lastUser.format?.type === "json_schema"
+          ? lastUserMsg?.parts.find(
+              (p): p is MessageV2.TextPart => p.type === "text" && !p.ignored && !p.synthetic,
+            )?.text
+          : undefined
+
       // Inject StructuredOutput tool if JSON schema mode enabled
       if (lastUser.format?.type === "json_schema") {
         tools["StructuredOutput"] = createStructuredOutputTool({
           schema: lastUser.format.schema,
+          context: userContext,
           onSuccess(output) {
             structuredOutput = output
           },
@@ -684,6 +695,30 @@ export namespace SessionPrompt {
         system.push(STRUCTURED_OUTPUT_SYSTEM_PROMPT)
       }
 
+      // Build model messages from stored history.
+      const modelMessages = MessageV2.toModelMessages(msgs, model)
+
+      // Dual representation (fake history) for json_schema mode:
+      // The live call uses a minimal user message text — the real context is carried
+      // purely by the StructuredOutput tool's schema description (injected above).
+      // The stored history (msgs) is untouched, so future turns see the original text.
+      if (format.type === "json_schema" && userContext) {
+        for (let i = modelMessages.length - 1; i >= 0; i--) {
+          const msg = modelMessages[i]
+          if (msg.role !== "user") continue
+          modelMessages[i] = {
+            ...msg,
+            content: Array.isArray(msg.content)
+              ? msg.content.map((part) =>
+                  part.type === "text" ? { type: "text" as const, text: "Provide the structured output." } : part,
+                )
+              : "Provide the structured output.",
+          }
+          break
+        }
+        log.info("fake history applied", { replaced: true })
+      }
+
       const result = await processor.process({
         user: lastUser,
         agent,
@@ -692,7 +727,7 @@ export namespace SessionPrompt {
         sessionID,
         system,
         messages: [
-          ...MessageV2.toModelMessages(msgs, model),
+          ...modelMessages,
           ...(isLastStep
             ? [
                 {
@@ -956,15 +991,27 @@ export namespace SessionPrompt {
   /** @internal Exported for testing */
   export function createStructuredOutputTool(input: {
     schema: Record<string, any>
+    context?: string
     onSuccess: (output: unknown) => void
   }): AITool {
     // Remove $schema property if present (not needed for tool input)
     const { $schema, ...toolSchema } = input.schema
+    // Inject user context as root-level schema description for better LLM compliance.
+    // Only inject if the schema doesn't already have a description (never override user-provided one).
+    const enrichedSchema =
+      input.context && !toolSchema.description
+        ? { description: input.context, ...toolSchema }
+        : toolSchema
+
+    log.info("createStructuredOutputTool", {
+      injected: !!(input.context && !toolSchema.description),
+      description: enrichedSchema.description?.slice(0, 80),
+    })
 
     return tool({
       id: "StructuredOutput" as any,
       description: STRUCTURED_OUTPUT_DESCRIPTION,
-      inputSchema: jsonSchema(toolSchema as any),
+      inputSchema: jsonSchema(enrichedSchema as any),
       async execute(args) {
         // AI SDK validates args against inputSchema before calling execute()
         input.onSuccess(args)

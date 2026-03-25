@@ -7,6 +7,7 @@ import { Instance } from "../project/instance"
 import { Truncate } from "../tool/truncate"
 import { Auth } from "../auth"
 import { ProviderTransform } from "../provider/transform"
+import { Log } from "../util/log"
 
 import PROMPT_GENERATE from "./generate.txt"
 import PROMPT_COMPACTION from "./prompt/compaction.txt"
@@ -24,6 +25,7 @@ import { InstanceState } from "@/effect/instance-state"
 import { makeRunPromise } from "@/effect/run-service"
 
 export namespace Agent {
+  const log = Log.create({ service: "agent" })
   export const Info = z
     .object({
       name: z.string(),
@@ -365,8 +367,10 @@ export namespace Agent {
               identifier: z.string(),
               whenToUse: z.string(),
               systemPrompt: z.string(),
-            }),
+            }).describe(input.description),
           } satisfies Parameters<typeof generateObject>[0]
+
+          log.info("generate schema description injected", { description: input.description.slice(0, 80) })
 
           // TODO: clean this up so provider specific logic doesnt bleed over
           const authInfo = yield* auth.get(model.providerID).pipe(Effect.orDie)
