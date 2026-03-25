@@ -637,11 +637,14 @@ export namespace SessionPrompt {
       // Extract user text for schema description injection (response-model injection technique).
       // Hoisted here so it's available for both the StructuredOutput tool and the fake-history
       // transformation below.
+      // Collect all non-ignored text parts (including synthetic ones that carry inlined
+      // file content) so attached text files are also embedded in the schema description.
       const userContext =
         lastUser.format?.type === "json_schema"
-          ? lastUserMsg?.parts.find(
-              (p): p is MessageV2.TextPart => p.type === "text" && !p.ignored && !p.synthetic,
-            )?.text
+          ? lastUserMsg?.parts
+              .filter((p): p is MessageV2.TextPart => p.type === "text" && !p.ignored)
+              .map((p) => p.text)
+              .join("\n") || undefined
           : undefined
 
       // Inject StructuredOutput tool if JSON schema mode enabled
